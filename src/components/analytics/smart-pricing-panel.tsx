@@ -58,10 +58,10 @@ type SmartPricingPanelProps = {
  * Decision columns through Test Price should fit without horizontal scroll.
  */
 const STICKY_COLS = [
-  { key: "model", width: 100 },
-  { key: "asp", width: 88 },
-  { key: "commission", width: 64 },
-  { key: "currentNp", width: 104 },
+  { key: "model", width: 132 },
+  { key: "asp", width: 104 },
+  { key: "commission", width: 132 },
+  { key: "currentNp", width: 116 },
 ] as const;
 
 const DECISION_COLS = [
@@ -171,7 +171,7 @@ const labelClass = "block text-[11px] font-medium leading-none text-muted-foregr
 function stickyHeader(index: number): string {
   const isLast = index === STICKY_COLS.length - 1;
   return cn(
-    "top-0 z-30 bg-card px-1.5 py-2 text-right text-[11px] font-medium",
+    "top-0 z-30 overflow-hidden bg-card px-1.5 py-2 text-right text-[11px] font-medium",
     index === 0 ? "sticky" : "static sm:sticky",
     index === 0 && "text-left",
     isLast && "border-r border-border/60 shadow-[4px_0_8px_-4px_hsl(var(--border))]"
@@ -181,7 +181,7 @@ function stickyHeader(index: number): string {
 function stickyCell(index: number, highlight: boolean): string {
   const isLast = index === STICKY_COLS.length - 1;
   return cn(
-    "z-10 px-1.5 py-1.5 text-right tabular-nums",
+    "z-10 overflow-hidden px-1.5 py-1.5 text-right tabular-nums",
     index === 0 ? "sticky" : "static sm:sticky",
     index === 0 && "text-left",
     isLast && "border-r border-border/60 shadow-[4px_0_8px_-4px_hsl(var(--border))]",
@@ -685,6 +685,7 @@ export function SmartPricingPanel({
                     left: STICKY_LEFT[0],
                     minWidth: STICKY_COLS[0].width,
                     width: STICKY_COLS[0].width,
+                    maxWidth: STICKY_COLS[0].width,
                   }}
                 />
                 <SortableTh
@@ -698,6 +699,7 @@ export function SmartPricingPanel({
                     left: STICKY_LEFT[1],
                     minWidth: STICKY_COLS[1].width,
                     width: STICKY_COLS[1].width,
+                    maxWidth: STICKY_COLS[1].width,
                   }}
                 />
                 <SortableTh
@@ -711,6 +713,7 @@ export function SmartPricingPanel({
                     left: STICKY_LEFT[2],
                     minWidth: STICKY_COLS[2].width,
                     width: STICKY_COLS[2].width,
+                    maxWidth: STICKY_COLS[2].width,
                   }}
                 />
                 <SortableTh
@@ -724,6 +727,7 @@ export function SmartPricingPanel({
                     left: STICKY_LEFT[3],
                     minWidth: STICKY_COLS[3].width,
                     width: STICKY_COLS[3].width,
+                    maxWidth: STICKY_COLS[3].width,
                   }}
                 />
                 <th className="whitespace-nowrap px-2 py-2 text-right font-medium">Expected Logistics</th>
@@ -1003,6 +1007,7 @@ function PricingRow({
           left: STICKY_LEFT[0],
           minWidth: STICKY_COLS[0].width,
           width: STICKY_COLS[0].width,
+          maxWidth: STICKY_COLS[0].width,
         }}
         title={row.productName}
       >
@@ -1044,6 +1049,7 @@ function PricingRow({
           left: STICKY_LEFT[1],
           minWidth: STICKY_COLS[1].width,
           width: STICKY_COLS[1].width,
+          maxWidth: STICKY_COLS[1].width,
         }}
       >
         {row.currentAvgPrice !== null ? formatCurrency(row.currentAvgPrice) : "—"}
@@ -1054,6 +1060,7 @@ function PricingRow({
           left: STICKY_LEFT[2],
           minWidth: STICKY_COLS[2].width,
           width: STICKY_COLS[2].width,
+          maxWidth: STICKY_COLS[2].width,
         }}
       >
         {missingCost ? (
@@ -1068,6 +1075,7 @@ function PricingRow({
           left: STICKY_LEFT[3],
           minWidth: STICKY_COLS[3].width,
           width: STICKY_COLS[3].width,
+          maxWidth: STICKY_COLS[3].width,
         }}
       >
         <MoneyRubUsd
