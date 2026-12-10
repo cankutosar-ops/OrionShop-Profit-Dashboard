@@ -25,6 +25,8 @@ export type SettlementLineId =
   | "acceptance"
   | "penalties"
   | "otherDeductions"
+  | "loanPrincipal"
+  | "financingInterest"
   | "netTransfer";
 
 export type SettlementSection = "sales" | "wb" | "costs" | "result";
@@ -60,6 +62,8 @@ export type SettlementEngineSlice = {
   acceptance: number;
   penalties: number;
   otherDeductions: number;
+  loanPrincipal?: number;
+  financingInterest?: number;
   /** Engine sellerPayout — Net Transfer. */
   netTransfer: number;
 };
@@ -101,6 +105,18 @@ function linesFromSlice(
       section: "costs",
     },
     {
+      id: "loanPrincipal",
+      label: "Loan Principal Repayment",
+      amount: slice.loanPrincipal ?? 0,
+      section: "costs",
+    },
+    {
+      id: "financingInterest",
+      label: "Loan Interest",
+      amount: slice.financingInterest ?? 0,
+      section: "costs",
+    },
+    {
       id: "netTransfer",
       label: "Net Transfer",
       amount: slice.netTransfer,
@@ -139,6 +155,8 @@ export function buildSettlementFromEngine(
     acceptance: fe.acceptance,
     penalties: fe.penalties,
     otherDeductions: fe.adjustments,
+    loanPrincipal: fe.loanPrincipal,
+    financingInterest: fe.financingInterest,
     netTransfer: fe.sellerPayout,
   };
 
@@ -170,6 +188,8 @@ export function buildSettlementFromProductRows(
   let storage = 0;
   let penalties = 0;
   let otherDeductions = 0;
+  let loanPrincipal = 0;
+  let financingInterest = 0;
 
   for (const row of products) {
     netSales += row.netSales;
@@ -180,11 +200,13 @@ export function buildSettlementFromProductRows(
     storage += row.storage;
     penalties += row.penalties;
     otherDeductions += row.otherExpenses;
+    loanPrincipal += row.loanPrincipal ?? 0;
+    financingInterest += row.financingInterest ?? 0;
   }
 
   const acceptance = 0;
   const netTransfer =
-    revenue - logistics - returnLogistics - storage - acceptance - penalties - otherDeductions;
+    revenue - logistics - returnLogistics - storage - acceptance - penalties - otherDeductions - loanPrincipal - financingInterest;
 
   const slice: SettlementEngineSlice = {
     grossSales: 0,
@@ -198,6 +220,8 @@ export function buildSettlementFromProductRows(
     acceptance,
     penalties,
     otherDeductions,
+    loanPrincipal,
+    financingInterest,
     netTransfer,
   };
 

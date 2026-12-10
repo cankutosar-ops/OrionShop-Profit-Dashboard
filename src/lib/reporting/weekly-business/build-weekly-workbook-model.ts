@@ -338,11 +338,11 @@ export function buildReconciliation(
     (s, p) => s + (Number(p.advertising) || 0),
     0
   );
-  // Product rows expose operating netProfit and finalNetProfit; tax ≈ operating − final.
+  const sumFinancingInterest = products.reduce((sum, product) => sum + (product.financingInterest ?? 0), 0);
   const sumEstimatedTax = products.reduce((s, p) => {
     const operating = Number(p.netProfit) || 0;
     const final = Number(p.finalNetProfit) || 0;
-    return s + (operating - final);
+    return s + (operating - (p.financingInterest ?? 0) - final);
   }, 0);
 
   const components: ReconciliationComponent[] = [
@@ -403,11 +403,18 @@ export function buildReconciliation(
       "financialEngine.advertising − Σ product.advertising"
     ),
     component(
+      "Unallocated Account-Level Cost — Financing Expense",
+      fe.financingInterest ?? 0,
+      sumFinancingInterest,
+      -1,
+      "Account loan interest − product-attributed loan interest"
+    ),
+    component(
       "Unallocated Account-Level Cost — Estimated Tax",
       fe.estimatedTax,
       sumEstimatedTax,
       -1,
-      "financialEngine.estimatedTax − Σ (product.netProfit − product.finalNetProfit)"
+      "Account estimated tax − product estimated tax"
     ),
   ];
 
@@ -479,7 +486,7 @@ function buildCashFlow(
     sellerPayoutSettlement: fe.sellerPayout,
     sellerPayoutSource: "financialEngine.sellerPayout",
     sellerPayoutMeaning:
-      "WB Seller Payout / Settlement = Revenue − Logistics − Storage − Acceptance − Penalties − Other. This is settlement entitlement from Finance — not fabricated bank cash.",
+      "WB Seller Payout / Settlement includes WB loan principal and interest deductions. Actual bank receipts are shown separately.",
     productCost: fe.productCost,
     logistics: fe.logistics,
     storage: fe.storage,

@@ -389,6 +389,8 @@ export type WbSale = {
 
 /** Profit Engine V4 — Commercial Performance. */
 export type ModelBProfitMetrics = {
+  loanPrincipal?: number;
+  financingInterest?: number;
   grossSales: number;
   returnedSales: number;
   /** Sales = grossSales − returnedSales (priceWithDisc). */
@@ -492,6 +494,8 @@ export type SettlementDataAvailability = {
 };
 
 export type WbSettlementMetrics = {
+  loanPrincipal?: number;
+  financingInterest?: number;
   netForPay: number;
   logistics: number;
   storage: number;
@@ -834,6 +838,8 @@ export type ProductProfitability = ProfitBreakdown & {
   advertisingCampaignSpend?: number;
   /** Signed account-level ADJUSTMENT deductions — separate from Marketplace Fees KPI. */
   accountAdjustments: number;
+  loanPrincipal?: number;
+  financingInterest?: number;
   /** COMPENSATION reimbursements — separate from Marketplace Fees KPI. */
   reimbursements: number;
   /** All wb_orders quantity in period. */

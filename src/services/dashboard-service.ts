@@ -40,6 +40,7 @@ import {
 } from "@/lib/perf/perf-recorder";
 import { resolveOrdersValue } from "@/services/orders-value-service";
 import { resolveNetSales } from "@/services/sales-revenue-service";
+import { splitWbLoanDeductions } from "@/lib/finance-rollup";
 import { getWbSettlementMetrics } from "@/services/wb-settlement-service";
 import { logScopeAudit } from "@/lib/scope-audit-log";
 import {
@@ -411,6 +412,7 @@ async function buildOverviewMetricsFromRaw(
     dashboardTax = { taxPercent: 6, taxCalculationStatus: "SOURCE_UNAVAILABLE" };
   }
   const historicalSalesRows = raw.sales.filter((sale) => sale.data_source === "WB_EXCEL").length;
+  const loan = splitWbLoanDeductions(raw.finance);
   let modelBProfit = measureSync("model_b.calculateModelBNetProfit", "model_b", () =>
     buildModelBProfitMetrics(netSalesResolution, {
       salesForPay,
@@ -419,7 +421,8 @@ async function buildOverviewMetricsFromRaw(
       logistics: totalLogistics,
       storage,
       penalties,
-      adjustments: marketplaceFeesPresentation.accountAdjustments,
+      adjustments: marketplaceFeesPresentation.accountAdjustments - loan.loanPrincipal - loan.financingInterest,
+      ...loan,
       acceptance,
       productCost,
       advertising,
@@ -446,7 +449,7 @@ async function buildOverviewMetricsFromRaw(
         logistics: totalLogistics,
         storage: wbSettlement.storage,
         penalties: wbSettlement.penalties,
-        deductions: wbSettlement.deductions,
+        deductions: wbSettlement.deductions - (wbSettlement.loanPrincipal ?? 0),
         acceptance: wbSettlement.acceptance,
         productCost,
         advertising,

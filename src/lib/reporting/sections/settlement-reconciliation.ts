@@ -88,7 +88,7 @@ export function buildSettlementReconciliationSection(
       storage: fe.storage,
       acceptance: fe.acceptance,
       penalties: fe.penalties,
-      otherDeductions: fe.adjustments,
+      otherDeductions: fe.adjustments + (fe.loanPrincipal ?? 0) + (fe.financingInterest ?? 0),
       settlement: {
         available: settlementAmount != null,
         source,

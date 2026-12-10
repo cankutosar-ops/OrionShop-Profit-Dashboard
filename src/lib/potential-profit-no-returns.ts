@@ -17,6 +17,7 @@ export type PotentialProfitNoReturnsInput = {
   acceptance: number;
   penalties: number;
   adjustments: number;
+  financingInterest?: number;
   advertising: number;
   estimatedTax: number;
   /** Existing Net Profit (finalNetProfit) — read-only, for impact delta. */
@@ -62,6 +63,7 @@ export function calculatePotentialProfitNoReturns(
     acceptance -
     penalties -
     adjustments -
+    (input.financingInterest ?? 0) -
     advertising -
     estimatedTax;
 

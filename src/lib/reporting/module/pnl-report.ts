@@ -21,6 +21,7 @@ export type PnLLineId =
   | "acceptance"
   | "penalties"
   | "adjustments"
+  | "financingInterest"
   | "productCost"
   | "advertising"
   | "estimatedTax"
@@ -60,6 +61,7 @@ function linesFromAmounts(params: {
   acceptance: number;
   penalties: number;
   adjustments: number;
+  financingInterest: number;
   productCost: number;
   advertising: number;
   estimatedTax: number;
@@ -79,6 +81,7 @@ function linesFromAmounts(params: {
     { id: "acceptance", label: "Acceptance", amount: params.acceptance },
     { id: "penalties", label: "Penalties", amount: params.penalties },
     { id: "adjustments", label: "Adjustments", amount: params.adjustments },
+    { id: "financingInterest", label: "Financing Expense (Loan Interest)", amount: params.financingInterest },
     { id: "productCost", label: "Product Cost", amount: params.productCost },
     { id: "advertising", label: "Advertising (additional deduction)", amount: params.advertising },
     { id: "estimatedTax", label: "Estimated Tax", amount: params.estimatedTax },
@@ -118,6 +121,7 @@ export function buildPnLFromModelB(
     acceptance: fe.acceptance,
     penalties: fe.penalties,
     adjustments: fe.adjustments,
+    financingInterest: fe.financingInterest ?? 0,
     productCost: fe.productCost,
     advertising: fe.advertising,
     estimatedTax: fe.estimatedTax,
@@ -157,6 +161,7 @@ export function buildPnLFromProductRows(
   const acceptance = 0;
   let penalties = 0;
   let adjustments = 0;
+  let financingInterest = 0;
   let productCost = 0;
   let advertising = 0;
   let operatingProfit = 0;
@@ -171,6 +176,7 @@ export function buildPnLFromProductRows(
     storage += row.storage;
     penalties += row.penalties ?? 0;
     adjustments += row.accountAdjustments ?? 0;
+    financingInterest += row.financingInterest ?? 0;
     productCost += row.productCost;
     advertising += row.advertising;
     operatingProfit += row.netProfit;
@@ -178,7 +184,7 @@ export function buildPnLFromProductRows(
     // Product rows do not carry Gross/Returned Sales — leave 0 (no invented formula).
   }
 
-  const estimatedTax = operatingProfit - netProfit;
+  const estimatedTax = operatingProfit - financingInterest - netProfit;
   const lines = linesFromAmounts({
     grossSales,
     returnedSales,
@@ -191,6 +197,7 @@ export function buildPnLFromProductRows(
     acceptance,
     penalties,
     adjustments,
+    financingInterest,
     productCost,
     advertising,
     estimatedTax,

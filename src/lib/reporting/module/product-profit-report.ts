@@ -117,7 +117,7 @@ function mapRow(
     adjustments: product.accountAdjustments,
     advertising: product.advertising,
     operatingProfit,
-    estimatedTax: operatingProfit - netProfit,
+    estimatedTax: operatingProfit - (product.financingInterest ?? 0) - netProfit,
     netProfit,
     netMarginPercent: calculateModelBMarginPercent(revenue, netProfit),
     roiPercent: calculateProductRoiPercent(netProfit, product.productCost),

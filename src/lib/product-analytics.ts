@@ -280,5 +280,5 @@ export function verifyProductAnalyticsV3Totals(
  * Equals Estimated Tax on the SKU when V4 engine is used.
  */
 export function reconcileFinancialVsOperational(product: ProductProfitability): number {
-  return product.netProfit - product.finalNetProfit;
+  return product.netProfit - (product.financingInterest ?? 0) - product.finalNetProfit;
 }

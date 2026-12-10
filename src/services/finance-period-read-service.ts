@@ -56,6 +56,12 @@ export async function fetchFinancePeriodRows(
   if (new Set(result.rows.map(row => row.id)).size !== result.rows.length) {
     throw new Error("Duplicate Finance period result");
   }
+  // The deployed RPC compacts product-linked rows and drops their descriptions.
+  // Recover the raw evidence when this would hide a nonzero deduction's purpose.
+  if (result.rows.some(row => row.id.startsWith("period:") && row.wb_source_suffix === "deduction" &&
+      (Number(row.amount) !== 0 || Number(row.raw_amount) !== 0))) {
+    return fetchFinanceInRange(scope, client, options);
+  }
   recordPerfEvent({
     category: "sql", name: "sql.wb_finance.period", durationMs: Date.now() - started,
     meta: { account: scope.marketplaceAccountId, sourceRows: result.sourceRows, rows: result.emittedRows, pages: 1 },

@@ -104,7 +104,8 @@ export async function fetchFinanceInRange(
       .filter(c => c !== "source_key" && c !== "description").join(",");
     const rows = await fetchFinanceInRange(scope, supabase, { ...options, columns, compactMetadata: false });
     const legacyIds = rows.filter(row => !row.finance_category || !row.wb_source_suffix?.trim() ||
-      !row.supplier_oper_name?.trim()).map(row => String(row.id));
+      !row.supplier_oper_name?.trim() || (row.wb_source_suffix === "deduction" &&
+        (Number(row.amount) !== 0 || Number(row.raw_amount) !== 0))).map(row => String(row.id));
     const legacy = new Map<string, WbFinance>();
     for (let offset = 0; offset < legacyIds.length; offset += 200) {
       const ids = legacyIds.slice(offset, offset + 200);

@@ -62,6 +62,23 @@ export function financeProfitAmount(row: WbFinance, category = effectiveFinanceC
   return Math.abs(Number(row.amount));
 }
 
+/** Classify documented WB loan deductions, retaining the source sign for reversals. */
+export function splitWbLoanDeductions(finance: WbFinance[]) {
+  let loanPrincipal = 0;
+  let financingInterest = 0;
+  for (const row of finance) {
+    if (effectiveFinanceCategory(row) !== "ADJUSTMENT" ||
+        parseWbSourceSuffix(row.source_key, row.wb_source_suffix) !== "deduction") continue;
+    const description = row.description ?? "";
+    if (/основного\s+долга\s+по\s+кредиту/iu.test(description)) {
+      loanPrincipal += financeProfitAmount(row, "ADJUSTMENT");
+    } else if (/процентов\s+по\s+кредиту/iu.test(description)) {
+      financingInterest += financeProfitAmount(row, "ADJUSTMENT");
+    }
+  }
+  return { loanPrincipal, financingInterest };
+}
+
 /** Sum finance rows by persisted (or transitional) normalized category. */
 export function summarizeFinanceByCategory(finance: WbFinance[]): FinanceCategorySummary {
   const summary = zeroCategorySummary();

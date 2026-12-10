@@ -10,6 +10,7 @@ import { buildPnLFromModelB, buildPnLFromProductRows } from "../src/lib/reportin
 import { mapFinanceRowsFromV1Detailed } from "../src/lib/wildberries/finance-v1.ts";
 import { buildWbExcelReportPlan } from "../src/lib/wildberries/finance-excel-import.ts";
 import { assertFinanceApiReportOwnership } from "../src/lib/wildberries/finance-source-ownership.ts";
+import { splitWbLoanDeductions } from "../src/lib/finance-rollup.ts";
 
 const near=(actual,expected,label)=>assert.ok(Math.abs(actual-expected)<0.005,`${label}: ${actual} != ${expected}`);
 const row=(account,suffix,amount,raw=amount,productId=null)=>({id:`${account}:${suffix}:${amount}`,marketplace_account_id:String(account),product_id:productId,nm_id:productId?123:null,operation_date:"2026-08-04",operation_type:"other",finance_category:suffix==="deduction"?"ADJUSTMENT":suffix==="commission"?"COMMISSION":"OTHER",wb_source_suffix:suffix,amount,raw_amount:raw,source_key:`rrd:${account*1000+Math.round(Math.abs(amount))}:${suffix}`,realizationreport_id:9000+account,srid:null,description:null,supplier_oper_name:suffix==="deduction"?"Удержание":"Продажа"});
@@ -62,6 +63,26 @@ for(const account of [1,2,6]){
   }
 }
 const legacy=row(1,"deduction",10,null);assert.equal(summarizeFinanceByCategory([legacy]).ADJUSTMENT,10,"Missing raw is not a zero credit");
+for (const account of [1, 2, 6]) {
+  const finance = [
+    { ...row(account, "deduction", 68657.14), description: '{"chargeReason":"Перевод для оплаты основного долга по кредиту"}' },
+    { ...row(account, "deduction", 8278.98), description: '{"chargeReason":"Перевод для оплаты процентов по кредиту"}' },
+    { ...row(account, "deduction", 100, -100), description: "Возврат процентов по кредиту" },
+    { ...row(account, "deduction", 396), description: "Оказание услуг «WB Продвижение»" },
+  ];
+  const loan = splitWbLoanDeductions(finance);
+  near(loan.loanPrincipal, 68657.14, "Signed principal");
+  near(loan.financingInterest, 8178.98, "Signed interest");
+  const adjustments = summarizeFinanceByCategory(finance).ADJUSTMENT - loan.loanPrincipal - loan.financingInterest;
+  near(adjustments, 396, "Promotion remains an adjustment");
+  const model = calculateModelBNetProfit({ ...base, ...loan, adjustments, advertising: 0 });
+  near(model.operatingProfit, 79604, "Operating profit excludes loan flows");
+  near(model.finalNetProfit, 71425.02, "Final profit deducts interest once");
+  const cash = buildWbSettlementMetrics({ netForPay: 80000, finance, logistics: 0, dataSource: "finance_transaction" });
+  near(cash.settlement, model.sellerPayout, "Cash retains principal and interest");
+  near(cash.loanPrincipal, 68657.14, "Cash breakdown retains principal");
+  near(verifyModelBFinalProfitArithmetic(model), 0, "Profit arithmetic reconciles");
+}
 assert.equal(summarizeFinanceByCategory([{...legacy,amount:-10}]).ADJUSTMENT,-10,"Explicit signed legacy amount remains signed");
 const neutral=[row(1,"commission",10,-10),row(1,"acquiring_fee",12,-12),row(1,"for_pay",100,-100)];
 assert.equal(summarizeFinanceByCategory(neutral).COMMISSION,10,"Commission magnitude convention unchanged");

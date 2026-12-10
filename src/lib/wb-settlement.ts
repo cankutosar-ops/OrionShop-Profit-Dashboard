@@ -1,5 +1,5 @@
 import { parseWbSourceSuffix } from "@/lib/finance-category";
-import { summarizeFinanceByCategory } from "@/lib/finance-rollup";
+import { splitWbLoanDeductions, summarizeFinanceByCategory } from "@/lib/finance-rollup";
 import { parseWbMoney } from "@/lib/cash-received";
 import { reportPeriodOverlaps } from "@/lib/expected-wb-payout";
 import type {
@@ -174,6 +174,7 @@ export function buildWbSettlementMetrics(params: {
   const storage = categorySummary.STORAGE;
   const penalties = categorySummary.PENALTY;
   const deductions = categorySummary.ADJUSTMENT;
+  const loan = splitWbLoanDeductions(params.finance);
   const acceptance = sumFinanceBySuffix(params.finance, "acceptance");
   const settlement =
     params.netForPay - params.logistics - storage - penalties - deductions - acceptance;
@@ -184,6 +185,7 @@ export function buildWbSettlementMetrics(params: {
     storage,
     penalties,
     deductions,
+    ...loan,
     acceptance,
     settlement,
     dataSource: params.dataSource,

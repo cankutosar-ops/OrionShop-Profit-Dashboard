@@ -121,6 +121,7 @@ export function DashboardProfitSection({
     acceptance: modelB.acceptance,
     penalties: modelB.penalties,
     adjustments: modelB.adjustments,
+    financingInterest: modelB.financingInterest,
     advertising: modelB.advertising,
     estimatedTax: modelB.estimatedTax,
     currentNetProfit: modelB.finalNetProfit,
@@ -275,6 +276,13 @@ export function DashboardProfitSection({
           />
 
           <MetricCard
+            title="Financing Expense"
+            value={formatMoneyOrPending(modelB.financingInterest ?? 0)}
+            subtitle="WB loan interest"
+            icon={KPI_ICONS.adjustments}
+            {...expenseProps}
+          />
+          <MetricCard
             title="Operating Profit"
             value={formatMoneyOrPending(modelB.operatingProfit)}
             subtitle={
@@ -294,7 +302,7 @@ export function DashboardProfitSection({
                 ? `${shareOfEngineSales(modelB.finalNetProfit)} of sales · after tax`
                 : sanitizeUnavailableReason(undefined, "Awaiting revenue data")
             }
-            hint="Revenue − Product Cost − Logistics − Storage − Acceptance − Penalties − Adjustments − Estimated Tax. Marketplace Fees and Acquiring are not deducted again."
+            hint="Operating Profit − Financing Expense − Estimated Tax."
             icon={KPI_ICONS.profit}
             className="ring-1 ring-primary/30"
             variant={profitVariant(modelB.finalNetProfit, afterTaxReady, isEmptyPeriod)}

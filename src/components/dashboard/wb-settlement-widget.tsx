@@ -52,7 +52,9 @@ export function WbSettlementWidget({
     { label: "Storage", value: settlement.storage, negative: true },
     { label: "Penalties", value: settlement.penalties, negative: true },
     { label: "Acceptance", value: settlement.acceptance, negative: true },
-    { label: "Deductions", value: settlement.deductions, negative: true },
+    { label: "Other Deductions", value: settlement.deductions - (settlement.loanPrincipal ?? 0) - (settlement.financingInterest ?? 0), negative: true },
+    { label: "Loan Principal Repayment", value: settlement.loanPrincipal ?? 0, negative: true },
+    { label: "Loan Interest", value: settlement.financingInterest ?? 0, negative: true },
   ];
 
   return (

@@ -5,6 +5,7 @@ import {
   buildMarketplaceFeesPresentationFromFinance,
   rollupCategoriesToProfitBuckets,
   summarizeFinanceByCategory,
+  splitWbLoanDeductions,
   type FinanceCategorySummary,
 } from "@/lib/finance-rollup";
 import { computeProductCost } from "@/lib/product-cost";
@@ -71,6 +72,7 @@ export async function getFinanceCategoryReport(
   const totalLogistics = financeTotals.logistics + financeTotals.return_logistics;
   const netSalesResolution = await resolveNetSales(scope, sales);
   const categorySummary = summarizeFinanceByCategory(finance);
+  const loan = splitWbLoanDeductions(finance);
   const modelBProfit = buildModelBProfitMetrics(netSalesResolution, {
     salesForPay: buildNetForPayFromDb(sales),
     financeNetForPay: sumNetForPayFromFinance(finance),
@@ -78,7 +80,8 @@ export async function getFinanceCategoryReport(
     logistics: totalLogistics,
     storage: financeTotals.storage,
     penalties: financeTotals.penalty,
-    adjustments: presentation.accountAdjustments,
+    adjustments: presentation.accountAdjustments - loan.loanPrincipal - loan.financingInterest,
+    ...loan,
     acceptance: sumAcceptanceFromFinance(finance),
     productCost,
     advertising,
@@ -94,7 +97,7 @@ export async function getFinanceCategoryReport(
         logistics: totalLogistics,
         storage: wbSettlement.storage,
         penalties: wbSettlement.penalties,
-        deductions: wbSettlement.deductions,
+        deductions: wbSettlement.deductions - (wbSettlement.loanPrincipal ?? 0),
         acceptance: wbSettlement.acceptance,
         productCost,
         advertising,

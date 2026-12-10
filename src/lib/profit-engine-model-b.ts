@@ -52,6 +52,8 @@ export function calculateModelBNetProfit(
     storage: number;
     penalties: number;
     adjustments: number;
+    loanPrincipal?: number;
+    financingInterest?: number;
     acceptance: number;
     productCost: number;
     advertising: number;
@@ -73,13 +75,14 @@ export function calculateModelBNetProfit(
   );
   const revenue = params.financeNetForPay;
 
+  const { loanPrincipal = 0, financingInterest = 0 } = params;
   const sellerPayout =
     revenue -
     params.logistics -
     params.storage -
     params.acceptance -
     params.penalties -
-    params.adjustments;
+    params.adjustments - loanPrincipal - financingInterest;
 
   const estimatedTax =
     params.estimatedTaxOverride !== undefined && Number.isFinite(params.estimatedTaxOverride)
@@ -97,7 +100,7 @@ export function calculateModelBNetProfit(
     params.adjustments -
     params.advertising;
 
-  const finalNetProfit = operatingProfit - estimatedTax;
+  const finalNetProfit = operatingProfit - financingInterest - estimatedTax;
 
   return {
     grossSales: params.grossSales,
@@ -117,6 +120,8 @@ export function calculateModelBNetProfit(
     storage: params.storage,
     penalties: params.penalties,
     adjustments: params.adjustments,
+    loanPrincipal,
+    financingInterest,
     acceptance: params.acceptance,
     productCost: params.productCost,
     advertising: params.advertising,
@@ -146,6 +151,8 @@ export function buildModelBProfitMetrics(
     penalties: number;
     adjustments: number;
     acceptance: number;
+    loanPrincipal?: number;
+    financingInterest?: number;
     productCost: number;
     advertising: number;
     customerPaid: number;
@@ -179,6 +186,8 @@ export function buildModelBProfitMetrics(
     storage: components.storage,
     penalties: components.penalties,
     adjustments: components.adjustments,
+    loanPrincipal: components.loanPrincipal,
+    financingInterest: components.financingInterest,
     acceptance: components.acceptance,
     productCost: components.productCost,
     advertising: components.advertising,
@@ -290,12 +299,17 @@ export function buildModelBBreakdownLines(
       detail: "Already reflected before Revenue — not deducted again in Net Profit",
     },
     {
+      key: "financingInterest",
+      label: "Financing Expense (Loan Interest)",
+      amount: metrics.financingInterest ?? 0,
+    },
+    {
       key: "finalNetProfit",
       label: "Net Profit",
       amount: metrics.finalNetProfit,
       isTotal: true,
       detail:
-        "Revenue − Product Cost − Logistics − Storage − Acceptance − Penalties − Other − Advertising − Estimated Tax",
+        "Operating Profit − Financing Expense − Estimated Tax",
     },
   ];
 }
@@ -310,6 +324,7 @@ export function verifyModelBFinalProfitArithmetic(metrics: ModelBProfitMetrics):
     metrics.penalties -
     metrics.adjustments -
     metrics.advertising -
+    (metrics.financingInterest ?? 0) -
     metrics.estimatedTax;
   return manual - metrics.finalNetProfit;
 }

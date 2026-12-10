@@ -1,3 +1,4 @@
+import { splitWbLoanDeductions } from "@/lib/finance-rollup";
 import { buildLatestCostByProductId } from "@/lib/cost-history-resolution";
 import {
   buildProductMarketplaceFeeParts,
@@ -172,6 +173,8 @@ export function buildProductProfitabilityResult(
       const advertisingCost = resolveWbAdvertisingCost(productAds);
       const advertising = advertisingCost.additionalProfitDeduction;
       const feeParts = buildProductMarketplaceFeeParts(financeForBreakdown);
+      const loan = splitWbLoanDeductions(financeForBreakdown);
+      const adjustments = feeParts.accountAdjustments - loan.loanPrincipal - loan.financingInterest;
       const totalLogistics = financeTotals.logistics + financeTotals.return_logistics;
       const unitLogisticsCost = calculateUnitLogisticsCost(financeTotals.logistics, netUnits);
       const modelB = calculateModelBNetProfit({
@@ -185,7 +188,8 @@ export function buildProductProfitabilityResult(
         logistics: totalLogistics,
         storage: financeTotals.storage,
         penalties: financeTotals.penalty,
-        adjustments: feeParts.accountAdjustments,
+        adjustments,
+        ...loan,
         acceptance: sumAcceptanceFromFinance(financeForBreakdown),
         productCost,
         advertising,
@@ -205,7 +209,7 @@ export function buildProductProfitabilityResult(
         advertisingCampaignSpend: advertisingCost.campaignSpend,
         penalties: financeTotals.penalty,
         /** Account adjustments attributable to this product; fee components stay in marketplaceFees. */
-        otherExpenses: feeParts.accountAdjustments,
+        otherExpenses: adjustments,
         /** Operating Profit (before tax). */
         netProfit: modelB.netProfit,
         netSales: modelB.netSales,
@@ -223,7 +227,8 @@ export function buildProductProfitabilityResult(
           salesForPay
         ),
         marketplaceFeeStatus: productFinance.length > 0 ? ("ready" as const) : ("unavailable" as const),
-        accountAdjustments: feeParts.accountAdjustments,
+        accountAdjustments: adjustments,
+        ...loan,
         reimbursements: feeParts.reimbursements,
         productId: String(product.id),
         modelCode: product.supplier_article,

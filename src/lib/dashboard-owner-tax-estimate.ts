@@ -10,7 +10,7 @@ export function applyOwnerApprovedDashboardTax(scope: ScopedDateRange, model: Mo
   const tax = Math.round(base * model.taxPercent) / 100;
   return { ...model, taxCalculationStatus: "OWNER_APPROVED_ESTIMATE", taxBase: base,
     estimatedTax: tax, afterTaxPayout: model.sellerPayout - tax,
-    finalNetProfit: model.operatingProfit - tax,
+finalNetProfit: model.operatingProfit - (model.financingInterest ?? 0) - tax,
     taxReadinessReasons: ["Owner-approved management estimate; statutory VAT and deductible-expense evidence remain separate."] };
 }
 
